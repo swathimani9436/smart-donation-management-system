@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 
 const express = require('express');
@@ -26,6 +27,7 @@ const allocationRoutes = require('./routes/allocationRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const fraudRoutes = require('./routes/fraudRoutes');
+
 const app = express();
 const server = http.createServer(app);
 
@@ -74,7 +76,9 @@ app.use(mongoSanitize());
 if (!config.isProduction) {
   app.use(morgan('dev'));
 }
+
 app.use('/api/fraud', fraudRoutes);
+
 // ---------------- Rate Limiting ----------------
 
 const apiLimiter = rateLimit({
@@ -101,6 +105,16 @@ app.use('/api/auth', authLimiter);
 
 // ---------------- Health ----------------
 
+// Root route
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Welcome to Smart Donation Management System API',
+    status: 'Server is running',
+  });
+});
+
+// API health check
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
