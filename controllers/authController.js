@@ -280,23 +280,21 @@ const registerUser = asyncHandler(async (req, res) => {
     }
   }
 
-  // Email failure must not undo successful account registration.
-  try {
-    await sendEmail({
-      to: user.email,
-      subject: 'Welcome to Smart Donation Management System',
-      html: `<p>Hi ${user.name},</p>
-        <p>Your ${role} account has been created successfully.</p>
-        <p><strong>Registration ID:</strong> ${registrationId}</p>
-        ${
-          role === 'ngo'
-            ? '<p>Your account is pending verification by our admin team.</p>'
-            : ''
-        }`,
-    });
-  } catch (emailError) {
+   // Send email in the background without delaying registration.
+  sendEmail({
+    to: user.email,
+    subject: 'Welcome to Smart Donation Management System',
+    html: `<p>Hi ${user.name},</p>
+      <p>Your ${role} account has been created successfully.</p>
+      <p><strong>Registration ID:</strong> ${registrationId}</p>
+      ${
+        role === 'ngo'
+          ? '<p>Your account is pending verification by our admin team.</p>'
+          : ''
+      }`,
+  }).catch((emailError) => {
     console.error('Registration email failed:', emailError.message);
-  }
+  });
 
   const token = generateToken(user._id, user.role);
 
