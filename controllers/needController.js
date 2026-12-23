@@ -1,11 +1,15 @@
+
 const Need = require('../models/Need');
 const User = require('../models/User');
+const Donation = require('../models/Donation');
+const Match = require('../models/Match');
 const Notification = require('../models/Notification');
+const { findBestMatches } = require('../utils/matchingEngine');
 const { asyncHandler } = require('../middleware/errorMiddleware');
 
 /**
  * @route   POST /api/needs
- * @desc    NGO posts a new need
+ * @desc    NGO posts a new need and finds existing matching donations
  * @access  Private (Verified NGO only)
  */
 const createNeed = asyncHandler(async (req, res) => {
@@ -56,10 +60,73 @@ const createNeed = asyncHandler(async (req, res) => {
     );
   }
 
+  // Find existing available donations in the same category.
+  const availableDonations = await Donation.find({
+    category: need.category,
+    isAvailableForMatching: true,
+    status: { $in: ['Submitted', 'Verified'] },
+  });
+
+  const createdMatches = [];
+
+  for (const donation of availableDonations) {
+    // Avoid duplicate matches for the same donation and need.
+    const existingMatch = await Match.findOne({
+      donation: donation._id,
+      need: need._id,
+    });
+
+    if (existingMatch) continue;
+
+    // Calculate the weighted matching score.
+    const rankedMatches = findBestMatches(donation, [need]);
+
+    if (rankedMatches.length === 0) continue;
+
+    const score = rankedMatches[0].score;
+
+    const match = await Match.create({
+      donation: donation._id,
+      need: need._id,
+      donor: donation.donor,
+      ngo: need.ngo,
+      scoreBreakdown: score,
+      status: 'Suggested',
+    });
+
+    createdMatches.push(match);
+
+    // Notify the donor.
+    await Notification.create({
+      user: donation.donor,
+      type: 'MatchFound',
+      title: 'Possible NGO match found',
+      message: `Your donation "${donation.title}" has a ${score.totalScore}% match with "${need.title}".`,
+      relatedDonation: donation._id,
+      relatedNeed: need._id,
+    });
+  }
+
+  // Notify the NGO when donation suggestions are found.
+  if (createdMatches.length > 0) {
+    await Notification.create({
+      user: need.ngo,
+      type: 'MatchFound',
+      title: 'New donation matches found',
+      message: `${createdMatches.length} donation match suggestion(s) found for "${need.title}".`,
+      relatedDonation: createdMatches[0].donation,
+      relatedNeed: need._id,
+    });
+  }
+
   res.status(201).json({
     success: true,
-    message: 'Need posted successfully',
+    message:
+      createdMatches.length > 0
+        ? `Need posted successfully. ${createdMatches.length} donation match suggestion(s) created.`
+        : 'Need posted successfully. No suitable donations found yet.',
     need,
+    matchesCreated: createdMatches.length,
   });
 });
 
