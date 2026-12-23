@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
@@ -41,8 +42,12 @@ export default function AdminBeneficiaryAudit() {
 
   const load = (params = {}) => {
     getAllBeneficiaries(params)
-      .then(({ payload }) => setBeneficiaries(Array.isArray(payload) ? payload : []))
-      .catch((err) => showToast(err.message || 'Unable to load beneficiaries', 'error'));
+      .then(({ payload }) =>
+        setBeneficiaries(Array.isArray(payload) ? payload : [])
+      )
+      .catch((err) =>
+        showToast(err.message || 'Unable to load beneficiaries', 'error')
+      );
   };
 
   useEffect(() => {
@@ -65,7 +70,8 @@ export default function AdminBeneficiaryAudit() {
         b.registeredByNGO?.name?.toLowerCase().includes(term);
 
       const matchesStatus =
-        statusFilter === 'All' || b.verificationStatus === statusFilter;
+        statusFilter === 'All' ||
+        b.verificationStatus === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -76,9 +82,15 @@ export default function AdminBeneficiaryAudit() {
 
     return {
       total: list.length,
-      verified: list.filter((b) => b.verificationStatus === 'Verified').length,
-      pending: list.filter((b) => b.verificationStatus === 'Pending').length,
-      highRisk: list.filter((b) => Number(b.riskScore || 0) >= 50).length,
+      verified: list.filter(
+        (b) => b.verificationStatus === 'Verified'
+      ).length,
+      pending: list.filter(
+        (b) => b.verificationStatus === 'Pending'
+      ).length,
+      highRisk: list.filter(
+        (b) => Number(b.riskScore || 0) >= 50
+      ).length,
     };
   }, [beneficiaries]);
 
@@ -98,11 +110,13 @@ export default function AdminBeneficiaryAudit() {
               Risk & Verification Audit
             </p>
 
-            <h1 className="text-3xl font-bold">Beneficiary Audit</h1>
+            <h1 className="text-3xl font-bold">
+              Beneficiary Audit
+            </h1>
 
             <p className="mt-3 max-w-2xl text-amber-100">
-              Review beneficiaries registered by NGOs, monitor risk scores, and
-              audit verification status across the SDMS platform.
+              Review beneficiaries registered by NGOs, monitor risk scores,
+              and audit verification status across the SDMS platform.
             </p>
           </div>
 
@@ -117,10 +131,29 @@ export default function AdminBeneficiaryAudit() {
       </section>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Users} label="Total beneficiaries" value={stats.total} />
-        <StatCard icon={ShieldCheck} label="Verified" value={stats.verified} tone="positive" />
-        <StatCard icon={CalendarClock} label="Pending review" value={stats.pending} tone="warning" />
-        <StatCard icon={AlertTriangle} label="High risk" value={stats.highRisk} tone="danger" />
+        <StatCard
+          icon={Users}
+          label="Total beneficiaries"
+          value={stats.total}
+        />
+        <StatCard
+          icon={ShieldCheck}
+          label="Verified"
+          value={stats.verified}
+          tone="positive"
+        />
+        <StatCard
+          icon={CalendarClock}
+          label="Pending review"
+          value={stats.pending}
+          tone="warning"
+        />
+        <StatCard
+          icon={AlertTriangle}
+          label="High risk"
+          value={stats.highRisk}
+          tone="danger"
+        />
       </div>
 
       <div className="mt-6 grid gap-4 rounded-2xl border border-forest-100 bg-white p-4 shadow-sm lg:grid-cols-[1fr_230px_230px]">
@@ -210,14 +243,32 @@ function BeneficiaryCard({ beneficiary, onView }) {
             </div>
 
             <p className="mt-1 text-sm text-forest-500">
-              {beneficiary.beneficiaryId || 'No ID'} · {beneficiary.needCategory || 'Need not set'}
+              {beneficiary.beneficiaryId || 'No ID'} ·{' '}
+              {beneficiary.needCategory || 'Need not set'}
             </p>
 
             <div className="mt-3 grid gap-2 text-sm text-forest-600 sm:grid-cols-2">
-              <Info icon={Building2} text={beneficiary.registeredByNGO?.name || 'Unknown NGO'} />
-              <Info icon={MapPin} text={`${beneficiary.location?.city || 'Unknown'}, ${beneficiary.location?.state || 'Unknown'}`} />
-              <Info icon={Phone} text={beneficiary.phone || 'No phone'} />
-              <Info icon={HeartPulse} text={`Risk score: ${beneficiary.riskScore ?? 0}`} />
+              <Info
+                icon={Building2}
+                text={beneficiary.registeredByNGO?.name || 'Unknown NGO'}
+              />
+
+              <Info
+                icon={MapPin}
+                text={`${beneficiary.location?.city || 'Unknown'}, ${
+                  beneficiary.location?.state || 'Unknown'
+                }`}
+              />
+
+              <Info
+                icon={Phone}
+                text={beneficiary.phone || 'No phone'}
+              />
+
+              <Info
+                icon={HeartPulse}
+                text={`Risk score: ${beneficiary.riskScore ?? 0}`}
+              />
             </div>
           </div>
         </div>
@@ -240,7 +291,11 @@ function BeneficiaryDetailsModal({ beneficiary, onClose }) {
   const timeline = beneficiary.timeline || [];
 
   return (
-    <Modal isOpen={Boolean(beneficiary)} onClose={onClose} title="Beneficiary audit details">
+    <Modal
+      isOpen={Boolean(beneficiary)}
+      onClose={onClose}
+      title="Beneficiary audit details"
+    >
       <div className="space-y-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge value={beneficiary.riskLevel || 'Risk'} />
@@ -273,8 +328,14 @@ function BeneficiaryDetailsModal({ beneficiary, onClose }) {
             <Detail label="Urgency level" value={beneficiary.urgencyLevel} />
             <Detail label="Risk score" value={beneficiary.riskScore} />
             <Detail label="Risk level" value={beneficiary.riskLevel} />
-            <Detail label="Previous assistance count" value={beneficiary.previousAssistanceCount} />
-            <Detail label="Last assistance date" value={formatDate(beneficiary.lastAssistanceDate)} />
+            <Detail
+              label="Previous assistance count"
+              value={beneficiary.previousAssistanceCount}
+            />
+            <Detail
+              label="Last assistance date"
+              value={formatDate(beneficiary.lastAssistanceDate)}
+            />
           </div>
         </section>
 
@@ -284,10 +345,22 @@ function BeneficiaryDetailsModal({ beneficiary, onClose }) {
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Detail label="Registered by NGO" value={beneficiary.registeredByNGO?.name} />
-            <Detail label="City" value={beneficiary.location?.city} />
-            <Detail label="State" value={beneficiary.location?.state} />
-            <Detail label="Address" value={beneficiary.address} />
+            <Detail
+              label="Registered by NGO"
+              value={beneficiary.registeredByNGO?.name}
+            />
+            <Detail
+              label="City"
+              value={beneficiary.location?.city}
+            />
+            <Detail
+              label="State"
+              value={beneficiary.location?.state}
+            />
+            <Detail
+              label="Address"
+              value={beneficiary.address}
+            />
           </div>
         </section>
 
@@ -310,9 +383,11 @@ function BeneficiaryDetailsModal({ beneficiary, onClose }) {
                   <p className="font-semibold text-forest-900">
                     {entry.status || 'Status update'}
                   </p>
+
                   <p className="mt-1 text-sm text-forest-600">
                     {entry.note || 'No note provided'}
                   </p>
+
                   {entry.createdAt && (
                     <p className="mt-1 text-xs text-forest-400">
                       {new Date(entry.createdAt).toLocaleString()}
@@ -351,9 +426,11 @@ function StatCard({ icon: Icon, label, value, tone = 'neutral' }) {
       <div className={`mb-3 inline-flex rounded-xl p-2 ${toneClasses}`}>
         <Icon size={18} />
       </div>
+
       <p className="font-display text-2xl font-semibold text-forest-950">
         {value}
       </p>
+
       <p className="text-sm text-forest-500">{label}</p>
     </div>
   );
@@ -369,11 +446,18 @@ function Info({ icon: Icon, text }) {
 }
 
 function Detail({ label, value }) {
+  const displayValue =
+    value && typeof value === 'object'
+      ? value.fullAddress ||
+        [value.city, value.state].filter(Boolean).join(', ') ||
+        'Not available'
+      : value ?? 'Not available';
+
   return (
     <div>
       <p className="label-text">{label}</p>
       <p className="mt-1 rounded-xl bg-forest-50 px-3 py-2 text-sm text-forest-800">
-        {value || 'Not available'}
+        {displayValue}
       </p>
     </div>
   );
