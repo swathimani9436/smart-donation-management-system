@@ -29,6 +29,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const fraudRoutes = require('./routes/fraudRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 const io = new Server(server, {
